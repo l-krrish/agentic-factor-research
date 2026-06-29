@@ -1,0 +1,29 @@
+Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency
+Narasimhan Jegadeesh and Sheridan Titman (1993)
+
+Abstract. This paper documents that strategies which buy stocks that have performed
+well in the past and sell stocks that have performed poorly in the past generate
+significant positive returns over 3- to 12-month holding periods. We find that the
+profitability of these momentum strategies is not due to their systematic risk.
+
+Construction of the momentum signal. At the beginning of each month t, we rank all
+eligible stocks in ascending order on the basis of their cumulative return over the
+past 12 months, skipping the most recent month to avoid short-term reversal and
+microstructure effects (the well-known "12 minus 1" or 12-1 formation period).
+Concretely, the momentum signal for stock i at month t is the cumulative return from
+month t-12 through month t-2.
+
+Portfolio formation. Based on these rankings, we form decile portfolios. The winner
+portfolio is the top decile (highest past returns) and the loser portfolio is the
+bottom decile (lowest past returns). We take a long position in the winners and a
+short position in the losers, forming a zero-cost long-short portfolio. Portfolios
+are rebalanced monthly and held for one month.
+
+Results. The 12-1 momentum strategy earns approximately 1% per month. The strategy's
+returns are positive and statistically significant, and are robust to adjustments for
+market risk. Momentum is strongest among past winners and is not explained by the
+Fama-French three-factor model. However, momentum portfolios occasionally suffer large
+crashes during market rebounds, implying meaningful tail risk and time-varying exposure.
+
+Data required. Computing the signal requires only the time series of past prices
+(adjusted for dividends and splits) to form the trailing 12-1 cumulative return.

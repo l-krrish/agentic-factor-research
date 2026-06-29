@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-factor-research"
+version = "0.1.0"
+description = "Agentic AI Factor Research Platform: read a finance paper, generate a factor, backtest it, and report results."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "krrish-l" }]
+keywords = ["quant", "factor-investing", "backtesting", "agentic-ai", "rag", "pytorch"]
+
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "polars>=0.20",
+    "duckdb>=0.10",
+    "pyarrow>=14.0",
+    "scipy>=1.10",
+    "torch>=2.1",
+    "yfinance>=0.2.40",
+    "pandas-datareader>=0.10",
+    "matplotlib>=3.7",
+    "jinja2>=3.1",
+    "python-dotenv>=1.0",
+    "pydantic>=2.5",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+# Agentic / LLM stack. Optional so the quant core runs without any API keys.
+agents = [
+    "langgraph>=0.2",
+    "langchain-core>=0.3",
+    "openai>=1.30",
+    "faiss-cpu>=1.8",
+    "sentence-transformers>=2.7",
+    "pymupdf>=1.24",
+    "tiktoken>=0.7",
+]
+app = [
+    "streamlit>=1.36",
+    "plotly>=5.22",
+]
+pdf = [
+    "weasyprint>=62.0",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+afr = "afr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"afr" = ["report/templates/*.html.j2", "report/templates/*.md.j2"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# These modules intentionally import after a warnings filter / sys.path setup.
+"tests/conftest.py" = ["E402"]
+"scripts/calibrate.py" = ["E402"]
+"examples/run_demo.py" = ["E402"]
+"app/streamlit_app.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

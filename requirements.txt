@@ -1,0 +1,33 @@
+# Core quant stack (works fully offline, no API keys needed)
+numpy>=1.24
+pandas>=2.0
+polars>=0.20
+duckdb>=0.10
+pyarrow>=14.0
+scipy>=1.10
+torch>=2.1
+yfinance>=0.2.40
+pandas-datareader>=0.10
+matplotlib>=3.7
+jinja2>=3.1
+python-dotenv>=1.0
+pydantic>=2.5
+tqdm>=4.66
+
+# Agentic / LLM stack (optional - install for the AI paper -> factor pipeline)
+# pip install -e ".[agents]"
+langgraph>=0.2
+langchain-core>=0.3
+openai>=1.30
+faiss-cpu>=1.8
+sentence-transformers>=2.7
+pymupdf>=1.24
+tiktoken>=0.7
+
+# App (optional) - pip install -e ".[app]"
+streamlit>=1.36
+plotly>=5.22
+
+# Dev (optional) - pip install -e ".[dev]"
+pytest>=8.0
+ruff>=0.5
