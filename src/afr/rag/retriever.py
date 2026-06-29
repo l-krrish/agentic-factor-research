@@ -49,7 +49,19 @@ class PaperRetriever:
         chunks = chunk_text(text, chunk_size=chunk_size, overlap=overlap)
         if not chunks:
             raise ValueError("Document produced no chunks (empty text?).")
-        vectors = self.embedder.embed([c.text for c in chunks])
+        try:
+            vectors = self.embedder.embed([c.text for c in chunks])
+        except Exception as e:
+            from afr.llm.embeddings import HashingEmbeddingProvider
+
+            log.warning(
+                "Embedding provider '%s' failed (%s); falling back to local hashing "
+                "embeddings for retrieval.",
+                getattr(self.embedder, "name", "?"),
+                e,
+            )
+            self.embedder = HashingEmbeddingProvider()
+            vectors = self.embedder.embed([c.text for c in chunks])
         self.store = VectorStore(dim=vectors.shape[1])
         self.store.add(
             vectors,

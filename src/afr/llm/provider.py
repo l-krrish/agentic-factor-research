@@ -77,6 +77,39 @@ def _safe_json(raw: str) -> dict[str, Any]:
         raise
 
 
+def _create_with_compat(client, kwargs: dict[str, Any]):
+    """Call chat.completions.create, adapting to model-specific API differences.
+
+    Newer Azure/OpenAI models (GPT-5 / o-series reasoning models) changed the
+    contract: they require ``max_completion_tokens`` instead of ``max_tokens`` and
+    reject a non-default ``temperature``. Older models (gpt-4o) use the original
+    parameters. We optimistically send the classic params and, if the API rejects
+    one, drop/rename it and retry, so the same code works across model families.
+    """
+    kwargs = dict(kwargs)
+    for _ in range(4):
+        try:
+            return client.chat.completions.create(**kwargs)
+        except Exception as e:  # noqa: BLE001 - inspect message to adapt params
+            msg = str(e).lower()
+            changed = False
+            if "max_tokens" in msg and "max_completion_tokens" in msg and "max_tokens" in kwargs:
+                kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
+                changed = True
+            elif "unsupported parameter" in msg and "max_tokens" in msg and "max_tokens" in kwargs:
+                kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
+                changed = True
+            if "temperature" in msg and "temperature" in kwargs:
+                kwargs.pop("temperature")
+                changed = True
+            if "response_format" in msg and "response_format" in kwargs:
+                kwargs.pop("response_format")
+                changed = True
+            if not changed:
+                raise
+    return client.chat.completions.create(**kwargs)
+
+
 # --------------------------------------------------------------------------- #
 # Azure OpenAI
 # --------------------------------------------------------------------------- #
@@ -108,7 +141,7 @@ class AzureOpenAIProvider(LLMProvider):
         }
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
-        resp = self.client.chat.completions.create(**kwargs)
+        resp = _create_with_compat(self.client, kwargs)
         return resp.choices[0].message.content or ""
 
 
@@ -136,7 +169,7 @@ class OpenAIProvider(LLMProvider):
         }
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
-        resp = self.client.chat.completions.create(**kwargs)
+        resp = _create_with_compat(self.client, kwargs)
         return resp.choices[0].message.content or ""
 
 

@@ -8,6 +8,7 @@ hashing embedder so the RAG pipeline *always* works offline (e.g. in tests/CI).
 from __future__ import annotations
 
 import hashlib
+import time
 
 import numpy as np
 
@@ -15,6 +16,30 @@ from afr.config import LLMConfig, get_settings
 from afr.logging_utils import get_logger
 
 log = get_logger(__name__)
+
+
+def _embed_with_retry(client, deployment, texts, *, retries: int = 3, backoff: float = 3.0):
+    """Embeddings call with retry on transient Azure errors.
+
+    Newly-created Azure deployments can intermittently return 404
+    ``DeploymentNotFound`` while propagating, and 429 under rate limits. We retry
+    a few times with backoff before letting the error surface (the caller then
+    falls back to local embeddings).
+    """
+    last_exc = None
+    for attempt in range(retries):
+        try:
+            return client.embeddings.create(model=deployment, input=texts)
+        except Exception as e:  # noqa: BLE001 - inspect to decide on retry
+            msg = str(e).lower()
+            transient = "deploymentnotfound" in msg or "429" in msg or "rate limit" in msg or "503" in msg
+            last_exc = e
+            if not transient or attempt == retries - 1:
+                raise
+            wait = backoff * (attempt + 1)
+            log.warning("Transient embeddings error (%s); retrying in %.0fs...", e, wait)
+            time.sleep(wait)
+    raise last_exc
 
 
 class EmbeddingProvider:
@@ -39,10 +64,12 @@ class AzureEmbeddingProvider(EmbeddingProvider):
             api_version=cfg.azure_api_version,
         )
         self.deployment = cfg.azure_embed_deployment
-        self.dim = 1536
+        # 3-large returns 3072-dim, 3-small/ada return 1536. This is only a hint;
+        # the true dimension is taken from the API response at index-build time.
+        self.dim = 3072 if "large" in (self.deployment or "").lower() else 1536
 
     def embed(self, texts: list[str]) -> np.ndarray:
-        resp = self.client.embeddings.create(model=self.deployment, input=texts)
+        resp = _embed_with_retry(self.client, self.deployment, texts)
         return np.array([d.embedding for d in resp.data], dtype=np.float32)
 
 

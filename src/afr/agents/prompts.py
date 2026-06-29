@@ -16,7 +16,7 @@ Return JSON with EXACTLY these keys:
 - "description": 1-3 sentence plain-English definition
 - "formula": the signal formula in words or math (what makes a stock score high)
 - "direction": "long_high" if high signal = long, or "long_low" if low signal = long
-- "data_required": list of inputs from {prices, volume, market_cap, book_to_market, roe, gross_profitability}
+- "data_required": list of inputs from {{prices, volume, market_cap, book_to_market, roe, gross_profitability}}
 - "lookback_days": integer lookback window in trading days (0 if not applicable)
 - "skip_days": integer recent days to skip (0 if none)
 - "rebalance": "ME" (monthly) unless the paper clearly says otherwise
